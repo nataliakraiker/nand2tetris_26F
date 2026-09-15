@@ -14,5 +14,17 @@ CHIP PC {
     OUT out[16];
     
     PARTS:
-   
+    Inc16(in=currentvalue, out=incOut); //incOut = out + 1
+    //choosebetwween current value and incremented value
+    //if inc=1, --> out +1
+    //if inc=0, --> out +0
+    Mux16(a=currentvalue, b=incOut, sel=inc, out=muxOut);
+    //load=1, --> use input
+    // load=0, --> use muxOut
+    Mux16(a=muxOut, b=in, sel=load, out=loadOut);
+
+    //if reset=1, -->nextValue = 0; reset has highest priority
+    Mux16(a=loadOut, b[0..15]=false, sel=reset, out=nextValue);
+    //store nextValue in register
+    Register(in=nextValue, load=true, out=currentvalue, out=out);
 }

@@ -13,6 +13,7 @@ CHIP Bit {
     OUT out;
 
     PARTS:
-    Mux(a=out, b=in, sel=load, out=next);
-    DFF(in=next, out=out);
+    //decides what value should be stored
+    Mux(a=dffOut, b=in, sel=load, out=muxout); //if load is 1, muxout = in; else muxout = dffOut
+    DFF(in=muxout, out=dffOut, out=out); //current stored val
 }
