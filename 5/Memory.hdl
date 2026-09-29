@@ -25,5 +25,10 @@ CHIP Memory {
     OUT out[16];
 
     PARTS:
-	//// Replace this comment with your code.
+	DMux4Way(in=load, sel=address[13..14], a=ramLoad, b=ramLoad2, c=screenLoad, d=keyboardLoad);
+    Or(a=ramLoad, b=ramLoad2, out=ramLoadFinal);
+    RAM16K(in=in, load=ramLoadFinal, address=address[0..13], out=outRam);
+    Screen(in=in, load=screenLoad, address=address[0..12], out=outScreen);
+    Keyboard(out=outKeyboard);
+
 }

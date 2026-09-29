@@ -32,5 +32,17 @@ CHIP CPU {
         pc[15];          // address of next instruction
 
     PARTS:
-	//// Replace this comment with your code.
+	//Determine whether instruction is A or C instruction
+    Not(in=instruction[15], out=isA);
+    //isA=1 if instruction is A-instruction, 0 if C-instruction
+
+    //for A instruction, load instruction directly into A register
+    //for C instruction, load ALU instruction into A if dest=A
+    And(a=isA, b=instruction[0..14], out=aIn);
+    Or(a=aIn, b=aluOut, out=aLoad);
+    Mux16(a=instruction[0..14], b=aluOut, sel=isA, out=aInMux);
+    ARegister(in=aInMux, load=aLoad, out=aOut);
+
+    //ALU
+    
 }
