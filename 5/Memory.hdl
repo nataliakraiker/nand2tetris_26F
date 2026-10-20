@@ -25,10 +25,15 @@ CHIP Memory {
     OUT out[16];
 
     PARTS:
+    //decide whether the address is for RAM, screen, or keyboard
 	DMux4Way(in=load, sel=address[13..14], a=ramLoad, b=ramLoad2, c=screenLoad, d=keyboardLoad);
+    //0x0000-0x3FFF: RAM16K
     Or(a=ramLoad, b=ramLoad2, out=ramLoadFinal);
     RAM16K(in=in, load=ramLoadFinal, address=address[0..13], out=outRam);
-    Screen(in=in, load=screenLoad, address=address[0..12], out=outScreen);
-    Keyboard(out=outKeyboard);
 
+    //0x4000-0x5FFF: Screen
+    Screen(in=in, load=screenLoad, address=address[0..12], out=outScreen);
+    //0x6000: Keyboard
+    Keyboard(out=outKeyboard);
+    Mux4Way16(a=outRam, b=outRam, c=outScreen, d=outKeyboard, sel=address[13..14], out=out);
 }

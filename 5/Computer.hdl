@@ -18,5 +18,12 @@ CHIP Computer {
     IN reset;
 
     PARTS:
+    //CPU tells ROM what address to fetch
+    ROM32K(address=pc, out=instruction);
 
+    //RAM
+    //CPU sends data to RAM through the in bus, and tells RAM when to store it
+    //RAM sends stored data back to CPU through inM
+    CPU(inM=inM, instruction=instruction, reset=reset, outM=outM, writeM=writeM, addressM=addressM, pc=pc);
+    Memory(in=outM, load=writeM, address=addressM, out=in
 }
