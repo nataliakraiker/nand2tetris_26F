@@ -1,0 +1,61 @@
+// This file is part of www.nand2tetris.org
+// and the book "The Elements of Computing Systems"
+// by Nisan and Schocken, MIT Press.
+// File name: projects/09/Square/SquareGame.jack
+
+class Game{
+   field int score;
+   field int lives;
+   field Bakset basket;
+   field FallingObject object;
+
+   //initialize game
+   constructor Game new(){
+      let score = 0;
+      let lives = 3;
+
+      let basket = Basket.new();
+      let object = FallingObject.new();
+      return this;
+   }
+   //check if falling object touches basket
+   method void checkCollision(){
+      if (object.getY() >= 120){
+         //check if object is horizontally above basket
+         if (object.getX() >= basket.getX()){
+            if (object.getX() <= basket.getX() + basket.getWidth()){
+               let score = score + 1;
+            }
+            else{
+               let lives = lives - 1;
+            }
+         }
+         else{
+            let lives = lives - 1;
+         }
+         //reset object after catch or missed
+         do object.reset();
+      }
+      return;
+   }
+   
+   //return current score
+   method int getScore(){
+      return score;
+   }
+
+   //return remaining lives
+   method int getLives(){
+      return lives
+   }
+
+   //return basket object
+   method Basket getBasket(){
+      return basket;
+   }
+
+   //return falling object
+   method FallingObject getObject(){
+      return object;
+   }
+}

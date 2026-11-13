@@ -1,0 +1,54 @@
+// This file is part of www.nand2tetris.org
+// and the book "The Elements of Computing Systems"
+// by Nisan and Schocken, MIT Press.
+// File name: projects/9/Square/Main.jack
+
+/** Initializes a new Square game and starts running it. */
+class Main {
+    function void main() {
+        var Game game;
+        var Basket basket;
+        var FallingObject object;
+        var char key;
+
+        let game = Game.new();
+        let basket = game.getBasket();
+        let object = game.getObject();
+
+        //keep running until the player loses all lives
+        while (game.getLives() > 0){
+            let key = Keyboard.key
+
+            //move basket left
+            if (key = 130){
+                do basket.erase();
+                do basket.moveLeft();
+            }
+
+            //move basket right
+            if (key = 132){
+                do basket.erase();
+                do basket.moveRight();
+            }
+
+            //move the falling object
+            do object.move();
+
+            //check if the object was caught or missed
+            do game.checkCollision();
+
+            //pause before next frame
+            do Sys.wait(50);
+        }
+        //display game over screen
+        do Screen.clearScreen();
+        do Output.moveCursor(10,25);
+        do Output.printString("GAME OVER");
+        do Output.moveCursor(12,25);
+        do Output.printString("Final Score: ");
+        do Output.printInt(game.getScore());
+
+        return;
+        
+    }
+}

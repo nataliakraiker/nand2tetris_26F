@@ -9,12 +9,14 @@ class Square {
 
    field int x, y; // screen location of the top-left corner of this square
    field int size; // length of this square, in pixels
+   field Square next;
 
    /** Constructs and draws a new square with a given location and size. */
    constructor Square new(int ax, int ay, int asize) {
       let x = ax;
       let y = ay;
       let size = asize;
+      let next = none;
       do draw();
       return this;
    }
@@ -23,6 +25,10 @@ class Square {
    method void dispose() {
       do Memory.deAlloc(this);
       return;
+   }
+
+   method void addSquare(){
+      let next = Square.new(x + 2, y , size)
    }
 
    /** Draws this square in its current (x,y) location */
