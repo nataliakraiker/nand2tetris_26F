@@ -67,7 +67,7 @@ def assembleNoL(filename):
                 symbolTable[symbol] = val #add new variable to symbol table
                 nextVariableAddress += 1 #increment next available RAM address for variables
             binstr = f'{val:016b}' #convert to 16-bit binary string
-            outlines.append
+            outlines.append(binstr)
 
         elif parse.instructionType() == InstructionType.C_INSTRUCTION:
             comp = parse.comp()

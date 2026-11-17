@@ -17,7 +17,7 @@ class Main {
 
         //keep running until the player loses all lives
         while (game.getLives() > 0){
-            let key = Keyboard.key
+            let key = Keyboard.keyPressed();
 
             //move basket left
             if (key = 130){
