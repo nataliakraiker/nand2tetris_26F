@@ -6,56 +6,175 @@
 class Game{
    field int score;
    field int lives;
-   field Bakset basket;
-   field FallingObject object;
+
+   //basket variables
+   field int basketX;
+   field int basketY;
+   field int basketWidth;
+
+   //falling object variables
+   field int objectX;
+   field int objectY;
+   field int speed;
 
    //initialize game
-   constructor Game new(){
+   constructor Game new() {
       let score = 0;
       let lives = 3;
 
-      let basket = Basket.new();
-      let object = FallingObject.new();
+      //initialize basket
+      let basketX = 240;
+      let basketY = 220;
+      let basketWidth = 40;
+
+      //initialize falling object
+      let objectX = 200;
+      let objectY = 11;
+      let speed = 5;
+
+      do Screen.clearScreen();
+      do drawBasket();
+      do drawObject();
+      do drawStatus();
+
       return this;
    }
-   //check if falling object touches basket
-   method void checkCollision(){
-      if (object.getY() >= 120){
-         //check if object is horizontally above basket
-         if (object.getX() >= basket.getX()){
-            if (object.getX() <= basket.getX() + basket.getWidth()){
-               let score = score + 1;
-            }
-            else{
-               let lives = lives - 1;
-            }
+   //move basket left
+   method void moveLeft() {
+      do eraseBasket();
+
+      if (basketX > 0) {
+         let basketX = basketX - 10;
+      }
+
+      do drawBasket();
+      return;
+   }
+
+   //move basket right
+   method void moveRight() {
+      do eraseBasket();
+
+      if (basketX < 470) {
+         let basketX = basketX + 10;
+      }
+
+      do drawBasket();
+      return;
+   }
+
+   //update falling object
+   method void update() {
+      do eraseObject();
+
+      let objectY = objectY + speed;
+
+      //check if object reaches basket
+      if (objectY > 220) {
+         do checkCollision();
+         do resetObject();
+      }
+
+      do drawObject();
+      do drawStatus();
+      return;
+   }
+
+   //check if object touches basket
+   method void checkCollision() {
+      if (objectX > basketX - 5) {
+         if (objectX < basketX + basketWidth + 5){
+            //ball caught 
+            let score = score + 1;
          }
          else{
             let lives = lives - 1;
          }
-         //reset object after catch or missed
-         do object.reset();
+      }
+      else {
+         let lives = lives - 1;
       }
       return;
    }
-   
-   //return current score
-   method int getScore(){
+
+   //reset object to top of screen
+   method void resetObject(){
+      let objectY = 11;
+
+      //change horizontal position
+      let objectX = objectX + 37;
+      if (objectX > 430) {
+         let objectX = 30;
+      }
+      return;
+   }
+
+   //draw basket
+   method void drawBasket() {
+      do Screen.setColor(true);
+      do Screen.drawRectangle(
+         basketX,
+         basketY,
+         basketX + basketWidth,
+         basketY + 10
+      );
+      return;
+   }
+   //erase Basket
+   method void eraseBasket() {
+      do Screen.setColor(false);
+      do Screen.drawRectangle(
+         basketX,
+         basketY,
+         basketX + basketWidth,
+         basketY + 10
+      );
+      return;
+   }
+
+   //draw falling object
+   method void drawObject() {
+      do Screen.setColor(true);
+      do Screen.drawCircle(objectX, objectY, 5);
+
+      return;
+   }
+
+   //erase falling object
+   method void eraseObject() {
+      do Screen.setColor(false);
+      do Screen.drawCircle(objectX, objectY, 5);
+      return;
+   }
+
+   //display score and lives
+   method void drawStatus() {
+      do Output.moveCursor(0, 0);
+      do Output.printString("Score: ");
+      do Output.printInt(score);
+      do Output.printString(" Lives: ");
+      do Output.printInt(lives);
+      return;
+   }
+
+   //return score
+   method int getscore() {
       return score;
    }
 
    //return remaining lives
-   method int getLives(){
-      return lives
-   }
-
-   //return basket object
-   method Basket getBasket(){
-      return basket;
-   }
-
-   //return falling object
-   method FallingObject getObject(){
-      return object;
+   method int getLives() {
+      return lives;
    }
 }
+
+
+
+
+
+
+
+
+
+
+   

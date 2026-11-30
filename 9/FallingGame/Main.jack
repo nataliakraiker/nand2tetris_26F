@@ -7,13 +7,12 @@
 class Main {
     function void main() {
         var Game game;
-        var Basket basket;
-        var FallingObject object;
         var char key;
 
         let game = Game.new();
-        let basket = game.getBasket();
-        let object = game.getObject();
+        do Output.moveCursor(0, 0);
+        do Output.printString("Initial lives: ");
+        do Output.printInt(game.getLives());    
 
         //keep running until the player loses all lives
         while (game.getLives() > 0){
@@ -21,21 +20,17 @@ class Main {
 
             //move basket left
             if (key = 130){
-                do basket.erase();
-                do basket.moveLeft();
+                do game.moveLeft();
             }
 
             //move basket right
             if (key = 132){
-                do basket.erase();
-                do basket.moveRight();
+                do game.moveRight();
             }
 
             //move the falling object
-            do object.move();
+            do game.update();
 
-            //check if the object was caught or missed
-            do game.checkCollision();
 
             //pause before next frame
             do Sys.wait(50);
@@ -46,7 +41,7 @@ class Main {
         do Output.printString("GAME OVER");
         do Output.moveCursor(12,25);
         do Output.printString("Final Score: ");
-        do Output.printInt(game.getScore());
+        do Output.printInt(game.getscore());
 
         return;
         
