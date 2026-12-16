@@ -46,7 +46,7 @@ class Parser(object):
             self._interpretLine()
 
     def curLine(self):
-        assert self._cur > 0, 'Parser error curLine: no current line.\n'
+        assert self._cur >= 0, 'Parser error curLine: no current line.\n'
         return self._lines[self._cur]
 
     def commandType(self):
@@ -67,7 +67,7 @@ class Parser(object):
 
     def _interpretLine(self) -> None:
         line = self._lines[self._cur]
-        tokens = [x for x in line.split(' ') if len(x)>0]
+        tokens = line.split()
 
         assert len(tokens) > 0, 'Parser Error: could not tokenize {line}.\n'
         command = tokens[0]
@@ -111,15 +111,16 @@ class Parser(object):
         the lines in self.lines.
         '''
         try:
-            all_lines = open(self._inputfile, 'r').read().split('\n')
+            with open(self._inputfile, 'r') as f:
+                all_lines = f.read().splitlines()
         except FileNotFoundError:
             print(f'Read Error: could not read {self._inputfile}.')
         except Exception as e:
             print(f'Unexpected Error: {e}')
         # filter the lines for comments and blanks:
         for line in all_lines:
-            line = line.lstrip().rstrip()
-            if line == '' or line[0] == '/':
+            line = line.strip('//')[0].strip()  # remove comments and whitespace
+            if line == '':
                 continue 
             self._lines.append(line)
 

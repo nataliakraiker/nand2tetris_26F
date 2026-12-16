@@ -73,20 +73,26 @@ class CodeWriter(object):
         '''
         assert command in arithmetic_all, \
             f'CodeWriter writeArithmetic: unknown command {command}'
+        asm = ''
+
+        #binary operations
         if command in arithmetic_binary:
             # pop two elements off, do the math, push the result?
             # I used a function gettwo for part of this. Write all in asm.
             # with open(self._outfile, 'w') as f:
             #   f.write(somebigstringthatsolvesthisproblem) 
-            asm = ''
-            if command in arithmetic_binary:
-                asm += self.gettwo()
+            asm += self.gettwo()
+
             if command == 'add':
                 asm += 'M=M+D\n'
             elif command == 'sub':
                 asm += 'M=M-D\n'
             elif command == 'and':
                 asm += 'M=M&D\n'
+            elif command == 'or':
+                asm += 'M=M|D\n'
+
+        #unary operations
         elif command in arithmetic_unary:
             # pop just one element, do the unary op and push the result. Write that all in asm.
             asm += self.getone()
@@ -104,15 +110,28 @@ class CodeWriter(object):
 
             #jump to true if comparison is correct
             asm += f'@TRUE_{command}_{count}\nD;J{command.upper()}\n'
-            if command == 'eq':
-                asm += 'D;JEQ\n'
-            elif command == 'gt':
-                asm += 'D;JGT\n'
-            elif command == 'lt':
-                asm += 'D;JLT\n'
-            # if we get here, the comparison was false. set D=0 and jump to the end
-            asm += f'@FALSE_{command}_{count}\nD=0;JMP\n'
-            # if we get here, the comparison was true. set D=-1
+
+            # false result
+            asm += 'D=0\n'
+            asm += f'@FALSE_{command}_{count}\n'
+            asm += '0;JMP\n'
+
+            # True result
+
+            asm += f'(TRUE_{command}_{count})\n'
+            asm += 'D=-1\n'
+
+            #stire result in the reamaining stack position
+            asm += f'(FALSE_{command}_{count})\n'
+            asm += '@SP\n'
+            asm += 'A=M-1\n'
+            asm += 'M=D\n'
+
+            #write generated assembly to output file
+        with open(self._outfile, 'a') as f:
+            f.write(asm)
+            
+
 
 
     def writePushPop(self, command: CommandType, segment: str, index: int):
@@ -197,15 +216,9 @@ class CodeWriter(object):
                 asm += f'@{varname}\nM=D\n'
             else:
                 raise ValueError(f'Unknown segment {segment} for pop command.')
+        with open(self._outfile, 'a') as f:
+            f.write(asm)
         
-    def staticPushPop(self, command, index):
-        '''
-        The vm notes something like 'push static i' and needs to be a variable 
-        of the @x form. 
-        '''
-        varname = f'{self.static_name}.{index}'
-        # push at least: write to the file f'@{varname}\nD=M\n' + standard_pushd
-        pass
 
 
 
@@ -214,6 +227,13 @@ class CodeWriter(object):
         gettwo: pops the stack once, leaving D and M with y and x respectively,
         while sp points to (y or) the new stack top. This is the common first step for all binary ops.
         '''
+        asm = ''
+        asm = '@SP\n'
+        asm += 'AM=M-1\n'  # decrement SP and set A to the new top of stack
+        asm += 'D=M\n'     # store y in D
+        asm += 'A=A-1\n'   # set A to the previous top of stack (x)
+        # now M is x and D is y, and SP points to the new top of stack (where x is). This is the common first step for all binary ops.
+        return asm 
         
 
     def getone(self):
@@ -221,7 +241,11 @@ class CodeWriter(object):
         Like gettwo, leaving M with x but without decrementing the stack pointer. common first step
         for not/neg
         '''
-        pass
+        asm = ''
+        asm = '@SP\n'
+        asm += 'A=M-1\n'   # set A to the top of stack (x)
+        # now M is x, and SP points to the new top of stack (where x is). This is the common first step for all unary ops.
+        return asm
 
     def extract_static_name(self, filename):
         # doing some file path algorithm to the get name without the extension...

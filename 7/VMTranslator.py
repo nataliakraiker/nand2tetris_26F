@@ -32,10 +32,14 @@ def vm_translate(inputfile):
     while (parser.hasMoreLines()):
         parser.advance()
 
-        ### DO STUFF?
+        command = parser.commandType()
+        if command == CommandType.C_ARITHMETIC:
+            coder.writeArithmetic(parser.arg1())
+        elif command == CommandType.C_PUSH or command == CommandType.C_POP:
+            coder.writePushPop(command, parser.arg1(), parser.arg2())
 
-    coder.close()
     coder.writeComment('VMTranslator: finished translation.')
+    coder.close()
 
 
 if __name__ == '__main__':
