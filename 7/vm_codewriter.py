@@ -64,6 +64,83 @@ class CodeWriter(object):
         }
         self.static_count = 0
         self.static_name = self.extract_static_name(self._outfile)
+        self.current_function = ''
+        self.return_count = 0
+
+        def _write(self, asm):
+            #Append generated assembly to the output file.
+            with open(self._outfile, 'a') as f:
+                f.write(asm)
+
+        def writeLabel(self, label):
+            #Writes assembly code that effects the label command.
+            if self.current_function:
+                label = f'{self.current_function}${label}'
+            else: 
+                label_name = label
+
+                asm = f'({label_name})\n'
+                self._write(asm)
+
+        def writeGoto(self, label):
+            #Writes assembly code that effects the goto command.
+            if self.current_function:
+                label = f'{self.current_function}${label}'
+            else: 
+                label_name = label
+
+                asm = f'@{label_name}\n0;JMP\n'
+                self._write(asm)
+
+        def writeIf(self, label):
+            #Writes assembly code that effects the if-goto command.
+            if self.current_function:
+                label = f'{self.current_function}${label}'
+            else: 
+                label_name = label
+
+                asm = '@SP\nAM=M-1\nD=M\n'
+                asm += f'@{label_name}\nD;JNE\n'
+                self._write(asm)
+
+        def writeFunction(self, functionName, numLocals):
+            #Writes assembly code that effects the function command.
+            self.current_function = functionName
+            asm = f'({functionName})\n'
+            for _ in range(numLocals):
+                asm += '@0\nD=A\n@SP\nA=M\nM=D\n@SP\nM=M+1\n'
+            self._write(asm)
+
+        def WriteCall(self, functionName, numArgs):
+            #Writes assembly code that effects the call command.
+            return_label = f'{self.current_function}$ret.{self.return_count}'
+            self.return_count += 1
+
+            asm = f'@{return_label}\nD=A\n@SP\nA=M\nM=D\n@SP\nM=M+1\n'
+            for segment in ['LCL', 'ARG', 'THIS', 'THAT']:
+                asm += f'@{segment}\nD=M\n@SP\nA=M\nM=D\n@SP\nM=M+1\n'
+            asm += f'@SP\nD=M\n@5\nD=D-A\n@{numArgs}\nD=D-A\n@ARG\nM=D\n'
+            asm += '@SP\nD=M\n@LCL\nM=D\n'
+            asm += f'@{functionName}\n0;JMP\n'
+            asm += f'({return_label})\n'
+            self._write(asm)
+
+        def writeReturn(self):
+            #Writes assembly code that effects the return command.
+            asm = '@LCL\nD=M\n@R13\nM=D\n'
+            asm += '@5\nA=D-A\nD=M\n@R14\nM=D\n'
+            asm += '@SP\nAM=M-1\nD=M\n@ARG\nA=M\nM=D\n'
+            asm += '@ARG\nD=M+1\n@SP\nM=D\n'
+            for segment, offset in zip(['THAT', 'THIS', 'ARG', 'LCL'], range(1, 5)):
+                asm += f'@R13\nD=M\n@{offset}\nA=D-A\nD=M\n@{segment}\nM=D\n'
+            asm += '@R14\nA=M\n0;JMP\n'
+            self._write(asm)
+
+        def writeInit(self):
+            #Writes assembly code that effects the bootstrap code.
+            asm = '@256\nD=A\n@SP\nM=D\n'
+            self._write(asm)
+            self.writeCall('Sys.init', 0)
 
     def writeArithmetic(self, command: str):
         '''
